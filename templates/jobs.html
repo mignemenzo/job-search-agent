@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2 class="fw-bold mb-0">Jobs <span class="badge bg-secondary">{{ jobs | length }}</span></h2>
+  <a href="/add-job" class="btn btn-primary btn-sm"><i class="bi bi-plus-circle me-1"></i>Add Job</a>
+</div>
+
+<!-- Filters -->
+<form class="card shadow-sm mb-4" method="get">
+  <div class="card-body">
+    <div class="row g-2">
+      <div class="col-md-4">
+        <input class="form-control" name="q" placeholder="Search title, company, skills…" value="{{ search }}">
+      </div>
+      <div class="col-md-3">
+        <select class="form-select" name="location">
+          <option value="">All locations</option>
+          {% for loc in locations %}
+          <option value="{{ loc }}" {% if loc == location %}selected{% endif %}>{{ loc }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <select class="form-select" name="sort">
+          <option value="date"    {% if sort=='date'    %}selected{% endif %}>Sort: Latest</option>
+          <option value="salary"  {% if sort=='salary'  %}selected{% endif %}>Sort: Salary</option>
+          <option value="company" {% if sort=='company' %}selected{% endif %}>Sort: Company</option>
+        </select>
+      </div>
+      <div class="col-md-2">
+        <button class="btn btn-primary w-100"><i class="bi bi-search me-1"></i>Search</button>
+      </div>
+    </div>
+  </div>
+</form>
+
+<!-- Job cards -->
+{% if jobs %}
+<div class="row g-3">
+  {% for job in jobs %}
+  <div class="col-md-6 col-lg-4">
+    <div class="card h-100 shadow-sm">
+      <div class="card-body">
+        <h6 class="card-title fw-bold mb-1">
+          <a href="/job/{{ job.job_id }}" class="text-decoration-none">{{ job.title }}</a>
+        </h6>
+        <p class="text-muted mb-1 small">
+          <i class="bi bi-building me-1"></i>{{ job.company }}
+          &nbsp;&bull;&nbsp;
+          <i class="bi bi-geo-alt me-1"></i>{{ job.location }}
+        </p>
+        {% if job.salary_min or job.salary_max %}
+        <p class="mb-1 small">
+          <i class="bi bi-cash-coin me-1 text-success"></i>
+          {% if job.salary_min and job.salary_max %}
+            {{ job.currency }} {{ "{:,.0f}".format(job.salary_min) }} – {{ "{:,.0f}".format(job.salary_max) }}
+          {% elif job.salary_max %}
+            Up to {{ job.currency }} {{ "{:,.0f}".format(job.salary_max) }}
+          {% endif %}
+        </p>
+        {% endif %}
+        <span class="badge bg-light text-dark border small">{{ job.category or 'General' }}</span>
+      </div>
+      <div class="card-footer bg-transparent border-0">
+        <a href="/job/{{ job.job_id }}" class="btn btn-sm btn-outline-primary w-100">View Details</a>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="alert alert-info">No jobs found. Try a different search or <a href="/add-job">add one</a>.</div>
+{% endif %}
+
+{% endblock %}

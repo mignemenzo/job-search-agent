@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="mb-3">
+  <a href="/jobs" class="text-decoration-none text-muted">
+    <i class="bi bi-arrow-left me-1"></i>Back to Jobs
+  </a>
+</div>
+
+<div class="row g-4">
+  <!-- Main details -->
+  <div class="col-lg-8">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h3 class="fw-bold">{{ job.title }}</h3>
+        <p class="text-muted mb-2">
+          <i class="bi bi-building me-1"></i><strong>{{ job.company }}</strong>
+          &nbsp;&bull;&nbsp;
+          <i class="bi bi-geo-alt me-1"></i>{{ job.location }}
+        </p>
+
+        <div class="d-flex flex-wrap gap-2 mb-3">
+          {% if job.category %}
+          <span class="badge bg-primary">{{ job.category }}</span>
+          {% endif %}
+          {% if job.contract_type %}
+          <span class="badge bg-secondary">{{ job.contract_type }}</span>
+          {% endif %}
+          {% if job.contract_time %}
+          <span class="badge bg-info text-dark">{{ job.contract_time }}</span>
+          {% endif %}
+        </div>
+
+        {% if job.salary_min or job.salary_max %}
+        <p class="mb-3">
+          <i class="bi bi-cash-coin me-1 text-success"></i>
+          <strong>Salary:</strong>
+          {% if job.salary_min and job.salary_max %}
+            {{ job.currency }} {{ "{:,.0f}".format(job.salary_min) }} – {{ "{:,.0f}".format(job.salary_max) }}
+          {% elif job.salary_max %}
+            Up to {{ job.currency }} {{ "{:,.0f}".format(job.salary_max) }}
+          {% else %}
+            {{ job.currency }} {{ "{:,.0f}".format(job.salary_min) }}+
+          {% endif %}
+        </p>
+        {% endif %}
+
+        <hr>
+        <h6 class="fw-semibold">Job Description</h6>
+        <p class="text-secondary" style="white-space: pre-wrap;">{{ job.description }}</p>
+
+        {% if job.url %}
+        <a href="{{ job.url }}" target="_blank" class="btn btn-success mt-2">
+          <i class="bi bi-box-arrow-up-right me-1"></i>Apply Now
+        </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Skills sidebar -->
+  <div class="col-lg-4">
+    <div class="card shadow-sm">
+      <div class="card-header fw-semibold">
+        <i class="bi bi-lightning-charge-fill text-warning me-1"></i>
+        Required Skills ({{ skills | length }})
+      </div>
+      <div class="card-body">
+        {% if skills %}
+          {% for s in skills %}
+          <span class="badge bg-light text-dark border badge-skill me-1 mb-1">{{ s.skill }}</span>
+          {% endfor %}
+        {% else %}
+          <p class="text-muted small mb-0">No skills extracted yet.
+            <form method="post" action="/extract" class="d-inline">
+              <button class="btn btn-link btn-sm p-0">Extract now</button>
+            </form>
+          </p>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="card shadow-sm mt-3">
+      <div class="card-header fw-semibold">Job Info</div>
+      <div class="card-body small">
+        <p class="mb-1"><strong>Source:</strong> {{ job.source }}</p>
+        <p class="mb-1"><strong>Posted:</strong> {{ job.date_posted or '—' }}</p>
+        <p class="mb-0"><strong>Collected:</strong> {{ job.collected_at[:10] }}</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
