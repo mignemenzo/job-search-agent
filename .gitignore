@@ -1,7 +1,12 @@
-# Database
-data/
+# Database artifacts
 *.db
 *.sqlite3
+data/*.db
+data/*.sqlite3
+
+# Cached web fetches and exports
+data/cache/
+exports/
 
 # Environment
 .env
