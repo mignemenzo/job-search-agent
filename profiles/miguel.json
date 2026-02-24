@@ -1,0 +1,14 @@
+{
+  "target_titles": ["Data Scientist", "ML Engineer", "Data Analyst"],
+  "must_have_skills": ["Python", "SQL", "Pandas"],
+  "nice_to_have_skills": ["scikit-learn", "Spark", "AWS", "Tableau"],
+  "locations": ["Remote", "Austin", "New York"],
+  "keywords": ["stakeholders", "models", "insights"],
+  "weights": {
+    "title": 0.30,
+    "location": 0.15,
+    "must_have": 0.35,
+    "nice_to_have": 0.10,
+    "keywords": 0.10
+  }
+}

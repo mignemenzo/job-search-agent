@@ -1,92 +1,75 @@
-# Job Search AI Agent
+# JobSearchAgent
 
-A personal job search assistant built with Python, SQLite, and Flask. Collect job postings, automatically extract required skills from descriptions, and visualise trends through a clean web dashboard.
-
-![Python](https://img.shields.io/badge/Python-3.11+-blue?logo=python)
-![Flask](https://img.shields.io/badge/Flask-3.x-black?logo=flask)
-![SQLite](https://img.shields.io/badge/SQLite-3-lightblue?logo=sqlite)
-
----
+Personal job-search AI assistant that ingests jobs from configurable sources, stores them in SQLite, extracts normalized skills, and ranks jobs against your profile.
 
 ## Features
 
-- **Job database** — store jobs from any source (manual entry, future API integrations)
-- **Automatic skill extraction** — regex-based NLP pulls 35+ tech skills from job descriptions
-- **Web dashboard** — live stats, top skills chart, recent jobs at a glance
-- **Search & filter** — find jobs by keyword, location, or sort by salary
-- **Skills analytics** — ranked bar chart of in-demand skills across all postings
-- **Manual job entry** — add any job via a clean web form; skills auto-extracted on save
+- SQLite-backed job + skill storage.
+- Ingestion from:
+  - local demo JSON (`data/demo_jobs.json`) for offline usage
+  - web RSS source using standard-library HTTP/XML parsing with rate limiting, explicit user-agent, dry-run, and safe failure handling
+- Deterministic skill extraction baseline (taxonomy + regex matching, confidence scores)
+- Weighted ranking with score explanations
+- CLI workflow (`jobagent`) for end-to-end processing and CSV export
 
-## Tech Stack
+## Repository Structure
 
-| Layer | Technology |
-|-------|-----------|
-| Language | Python 3.11+ |
-| Web framework | Flask 3.x |
-| Database | SQLite 3 |
-| Frontend | Bootstrap 5, Chart.js |
-| Skill extraction | Python `re` (regex) |
+- `app/` application modules
+- `app/ingest/` ingestion sources
+- `app/extract/` skill extraction
+- `app/rank/` ranking logic
+- `app/db/` sqlite schema and helpers
+- `app/cli/` command-line entrypoint
+- `tests/` pytest test suite
+- `data/` demo jobs, sqlite db, cache
+- `docs/` architecture docs
 
-## Project Structure
-
-```
-job_search_agent/
-├── data/               # SQLite database (auto-created, git-ignored)
-├── templates/          # Jinja2 HTML templates
-│   ├── base.html
-│   ├── index.html      # Dashboard
-│   ├── jobs.html       # Jobs list with search/filter
-│   ├── job_detail.html # Single job + skills
-│   ├── skills.html     # Skills analytics
-│   └── add_job.html    # Manual job entry form
-├── schema.sql          # Database schema & indexes
-├── database.py         # SQLite connection layer
-├── init_db.py          # One-time DB setup
-├── insert_jobs.py      # Job insertion with duplicate handling
-├── skill_extractor.py  # Regex-based skill extraction
-├── sample_data.py      # 12 realistic sample job postings
-├── app.py              # Flask web application
-├── setup_and_run.py    # One-command launcher (for local PC)
-└── requirements.txt
-```
-
-## Quick Start (Local PC)
+## Installation
 
 ```bash
-# Clone the repo
-git clone https://github.com/YOUR_USERNAME/job-search-agent.git
-cd job-search-agent
-
-# Run everything in one command
-python setup_and_run.py
+python -m venv .venv
+source .venv/bin/activate  # Windows: .venv\Scripts\activate
+python -m pip install -U pip
+python -m pip install -e .[dev]  # offline-friendly fallback: python -m pip install -e . --no-build-isolation
 ```
 
-Then open **http://localhost:5000** in your browser.
-
-## Manual Setup
+## Quickstart
 
 ```bash
-pip install -r requirements.txt
-python init_db.py          # create the database
-python insert_jobs.py      # load 12 sample jobs
-python skill_extractor.py  # extract skills from descriptions
-python app.py              # start the web server
+jobagent init-db
+jobagent ingest --source local_json
+jobagent extract-skills
+jobagent rank --profile profiles/miguel.json --top 5
+jobagent export --format csv --out exports/ranked_jobs.csv
 ```
 
-## How Skill Extraction Works
+## Optional Web Ingestion
 
-The extractor scans each job description using word-boundary regex patterns (`\bpython\b`). This ensures "R" matches the programming language but not "REST" or "Redshift". Each skill has multiple alias patterns to handle variations (e.g. `postgres` and `postgresql` both map to **PostgreSQL**).
+```bash
+jobagent ingest --source web --web-url "https://weworkremotely.com/categories/remote-programming-jobs.rss" --rate-limit 1.5 --cache-dir data/cache
+```
 
-Skills currently detected include: Python, SQL, R, Scala, pandas, NumPy, scikit-learn, Power BI, Tableau, TensorFlow, PyTorch, AWS, Azure, GCP, Spark, Kafka, Airflow, dbt, Docker, Kubernetes, Snowflake, BigQuery, PostgreSQL, and more.
+Dry-run mode (no request sent):
 
-## Roadmap
+```bash
+jobagent ingest --source web --dry-run
+```
 
-- [ ] Fetch jobs automatically from Adzuna / RemoteOK API
-- [ ] Match jobs against a personal skills profile
-- [ ] Daily email digest of new matching jobs
-- [ ] Salary trend charts over time
-- [ ] Export to CSV
+## Configuration
 
-## License
+Copy `.env.example` to `.env` and adjust as needed:
 
-MIT
+- `JOBAGENT_DB_PATH` default DB file path
+- `JOBAGENT_ENABLE_LLM_EXTRACTOR` placeholder for optional future extractor
+
+## Testing
+
+```bash
+python -m pytest
+```
+
+## Troubleshooting
+
+- **`jobagent: command not found`**: run `python -m pip install -e .[dev]  # offline-friendly fallback: python -m pip install -e . --no-build-isolation` in active environment.
+- **No rows from web source**: feed may be blocked or unavailable; local JSON source always works offline.
+- **No skills extracted**: verify descriptions contain known taxonomy terms from `app/extract/taxonomy.py`.
